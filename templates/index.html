@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qualitative Analysis Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px dashed #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .file-group {
+            margin-bottom: 20px;
+        }
+
+        .file-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .file-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .upload-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .themes-section {
+            display: none;
+        }
+
+        .themes-container {
+            margin-top: 20px;
+        }
+
+        .theme-group {
+            margin-bottom: 30px;
+        }
+
+        .main-theme-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .main-theme-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .main-theme-card .theme-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .main-theme-card .theme-info {
+            opacity: 0.9;
+        }
+
+        .main-theme-card .quote-count {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .subthemes-container {
+            margin-left: 20px;
+            border-left: 3px solid #e9ecef;
+            padding-left: 20px;
+        }
+
+        .subtheme-header {
+            color: #6c757d;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .subtheme-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .subtheme-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 0 4px 4px 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .subtheme-card:hover::before {
+            opacity: 1;
+        }
+
+        .subtheme-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .subtheme-card .theme-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .subtheme-card .theme-info {
+            color: #6c757d;
+            font-size: 0.85em;
+        }
+
+        .subtheme-card .quote-count {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+
+        .standalone-theme-card {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.1);
+            margin-bottom: 15px;
+        }
+
+        .standalone-theme-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+            background: #f8f9ff;
+        }
+
+        .standalone-theme-card .theme-name {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .theme-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .theme-info {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .quote-count {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            position: relative;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+
+        .close {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 30px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .quotes-section, .codes-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .quote-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .quote-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .quote-meta {
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+
+        .quote-meta strong {
+            color: #495057;
+        }
+
+        .codes-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .code-tag {
+            background: #e9ecef;
+            color: #495057;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            margin-top: 10px;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .theme-card {
+            animation: fadeIn 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Qualitative Analysis Tool</h1>
+            <p>Upload your data files to analyze themes and extract representative quotations</p>
+        </div>
+        
+        <div class="content">
+            <div class="upload-section">
+                <h2 style="margin-bottom: 20px; color: #333;">Upload Required Files</h2>
+                
+                <div class="file-group">
+                    <label for="quotations-file">Quotations File (Excel)</label>
+                    <input type="file" id="quotations-file" class="file-input" accept=".xlsx,.xls">
+                    <small style="color: #6c757d;">Required columns: document, quotation, codes, comment</small>
+                </div>
+                
+                <div class="file-group">
+                    <label for="themes-file">Themes File (Excel)</label>
+                    <input type="file" id="themes-file" class="file-input" accept=".xlsx,.xls">
+                    <small style="color: #6c757d;">Required columns: theme, theme_ID</small>
+                </div>
+                
+                <div class="file-group">
+                    <label for="code-mapping-file">Code Mapping File (Excel)</label>
+                    <input type="file" id="code-mapping-file" class="file-input" accept=".xlsx,.xls">
+                    <small style="color: #6c757d;">Required columns: code, theme_ID</small>
+                </div>
+                
+                <button id="upload-btn" class="upload-btn">Upload Files</button>
+                
+                <div id="upload-message"></div>
+            </div>
+            
+            <div id="themes-section" class="themes-section">
+                <h2 style="color: #333; margin-bottom: 20px;">Themes</h2>
+                <div id="themes-container" class="themes-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for displaying theme analysis -->
+    <div id="theme-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close">&times;</span>
+                <h2 class="modal-title" id="modal-theme-title">Theme Analysis</h2>
+            </div>
+            <div class="modal-body">
+                <div class="progress-container" id="analysis-progress">
+                    <h3>Analyzing Theme...</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">Starting analysis...</div>
+                </div>
+                
+                <div id="analysis-results" style="display: none;">
+                    <div class="quotes-section">
+                        <h3 class="section-title">Representative Quotations</h3>
+                        <div id="representative-quotes"></div>
+                    </div>
+                    
+                    <div class="codes-section">
+                        <h3 class="section-title">Member Codes</h3>
+                        <div id="member-codes" class="codes-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentThemes = [];
+
+        document.getElementById('upload-btn').addEventListener('click', function() {
+            const quotationsFile = document.getElementById('quotations-file').files[0];
+            const themesFile = document.getElementById('themes-file').files[0];
+            const codeMappingFile = document.getElementById('code-mapping-file').files[0];
+            
+            if (!quotationsFile || !themesFile || !codeMappingFile) {
+                showMessage('Please select all three required files.', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('quotations_file', quotationsFile);
+            formData.append('themes_file', themesFile);
+            formData.append('code_mapping_file', codeMappingFile);
+            
+            this.disabled = true;
+            this.textContent = 'Uploading...';
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage(`Files uploaded successfully! ${data.total_quotes} quotations loaded across ${data.themes.length} themes.`, 'success');
+                    displayThemes(data.themes);
+                    currentThemes = data.themes;
+                } else {
+                    showMessage('Upload failed: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                showMessage('Upload failed: ' + error.message, 'error');
+            })
+            .finally(() => {
+                this.disabled = false;
+                this.textContent = 'Upload Files';
+            });
+        });
+
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('upload-message');
+            messageDiv.innerHTML = `<div class="${type}-message">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function displayThemes(themes) {
+            const themesSection = document.getElementById('themes-section');
+            const themesContainer = document.getElementById('themes-container');
+            
+            themesSection.style.display = 'block';
+            themesContainer.innerHTML = '';
+            
+            // Add debugging to see what we're getting from the server
+            console.log('Raw themes from server:', themes);
+            
+            // Group themes by parent
+            const themeGroups = {};
+            const standaloneThemes = [];
+            
+            themes.forEach(theme => {
+                // Check if this is a main theme (numeric only theme_id like "1", "2", "3")
+                const isMainTheme = /^\d+$/.test(theme.theme_id);
+                // Check if this is a subtheme (contains letters like "1A", "1B", "2A")
+                const isSubtheme = /^\d+[A-Z]$/.test(theme.theme_id);
+                
+                if (isMainTheme) {
+                    // This is a main theme (e.g., theme_id = "1", "2", "3")
+                    const groupId = theme.theme_id;
+                    if (!themeGroups[groupId]) {
+                        themeGroups[groupId] = {
+                            main: null,
+                            subthemes: []
+                        };
+                    }
+                    themeGroups[groupId].main = theme;
+                } else if (isSubtheme) {
+                    // This is a subtheme (e.g., theme_id = "1A", "1B", "2A")
+                    const parentId = theme.theme_id.replace(/[A-Z]/g, ''); // Extract "1" from "1A"
+                    if (!themeGroups[parentId]) {
+                        themeGroups[parentId] = {
+                            main: null,
+                            subthemes: []
+                        };
+                    }
+                    themeGroups[parentId].subthemes.push(theme);
+                } else {
+                    // Standalone theme (doesn't fit the main/sub pattern)
+                    standaloneThemes.push(theme);
+                }
+            });
+            
+            // Add debugging to see the grouped themes
+            console.log('Theme groups after processing:', themeGroups);
+            
+            let animationDelay = 0;
+            
+            // Display theme groups (main themes with subthemes)
+            Object.keys(themeGroups).sort((a, b) => parseInt(a) - parseInt(b)).forEach(groupId => {
+                const group = themeGroups[groupId];
+                const themeGroup = document.createElement('div');
+                themeGroup.className = 'theme-group';
+                
+                // Add main theme if it exists
+                if (group.main) {
+                    const mainThemeCard = document.createElement('div');
+                    mainThemeCard.className = 'main-theme-card';
+                    mainThemeCard.style.animationDelay = `${animationDelay * 0.1}s`;
+                    animationDelay++;
+                    
+                    mainThemeCard.innerHTML = `
+                        <div class="theme-name">${group.main.theme_name}</div>
+                        <div class="theme-info">
+                            <span class="quote-count">${group.main.quote_count} quotes</span>
+                            <div style="margin-top: 8px; opacity: 0.9; font-size: 0.85em;">
+                                ${group.main.codes.length} codes • Main Theme
+                            </div>
+                        </div>
+                    `;
+                    
+                    mainThemeCard.addEventListener('click', () => {
+                        analyzeTheme(group.main.theme_name, group.main.codes);
+                    });
+                    
+                    themeGroup.appendChild(mainThemeCard);
+                }
+                
+                // Add subthemes if they exist
+                if (group.subthemes.length > 0) {
+                    const subthemesContainer = document.createElement('div');
+                    subthemesContainer.className = 'subthemes-container';
+                    
+                    const subthemeHeader = document.createElement('div');
+                    subthemeHeader.className = 'subtheme-header';
+                    // Use the format "1) Theme Name - Subthemes" 
+                    subthemeHeader.textContent = group.main ? 
+                        `${groupId}) ${group.main.theme_name} - Subthemes` : 
+                        `${groupId}) Theme ${groupId} - Subthemes`;
+                    subthemesContainer.appendChild(subthemeHeader);
+                    
+                    group.subthemes.forEach(subtheme => {
+                        const subthemeCard = document.createElement('div');
+                        subthemeCard.className = 'subtheme-card';
+                        subthemeCard.style.animationDelay = `${animationDelay * 0.1}s`;
+                        animationDelay++;
+                        
+                        subthemeCard.innerHTML = `
+                            <div class="theme-name">${subtheme.theme_name}</div>
+                            <div class="theme-info">
+                                <span class="quote-count">${subtheme.quote_count} quotes</span>
+                                <div style="margin-top: 4px; font-size: 0.8em;">
+                                    ${subtheme.codes.length} codes • ${subtheme.theme_id}
+                                </div>
+                            </div>
+                        `;
+                        
+                        subthemeCard.addEventListener('click', () => {
+                            analyzeTheme(subtheme.theme_name, subtheme.codes);
+                        });
+                        
+                        subthemesContainer.appendChild(subthemeCard);
+                    });
+                    
+                    themeGroup.appendChild(subthemesContainer);
+                }
+                
+                themesContainer.appendChild(themeGroup);
+            });
+            
+            // Display standalone themes
+            standaloneThemes.forEach(theme => {
+                const standaloneCard = document.createElement('div');
+                standaloneCard.className = 'standalone-theme-card';
+                standaloneCard.style.animationDelay = `${animationDelay * 0.1}s`;
+                animationDelay++;
+                
+                standaloneCard.innerHTML = `
+                    <div class="theme-name">${theme.theme_name}</div>
+                    <div class="theme-info">
+                        <span class="quote-count">${theme.quote_count} quotes</span>
+                        <div style="margin-top: 8px; color: #6c757d; font-size: 0.85em;">
+                            ${theme.codes.length} codes • ${theme.theme_id}
+                        </div>
+                    </div>
+                `;
+                
+                standaloneCard.addEventListener('click', () => {
+                    analyzeTheme(theme.theme_name, theme.codes);
+                });
+                
+                const standaloneGroup = document.createElement('div');
+                standaloneGroup.className = 'theme-group';
+                standaloneGroup.appendChild(standaloneCard);
+                themesContainer.appendChild(standaloneGroup);
+            });
+        }
+
+        function analyzeTheme(themeName, themeCodes) {
+            const modal = document.getElementById('theme-modal');
+            const modalTitle = document.getElementById('modal-theme-title');
+            const progressContainer = document.getElementById('analysis-progress');
+            const resultsContainer = document.getElementById('analysis-results');
+            
+            modalTitle.textContent = `Theme: ${themeName}`;
+            modal.style.display = 'block';
+            
+            // Reset modal state
+            progressContainer.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            
+            // Start analysis
+            fetch('/analyze_theme', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    theme_name: themeName,
+                    theme_codes: themeCodes
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    pollProgress(data.progress_id);
+                } else {
+                    showError('Analysis failed: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Analysis error:', error);
+                showError('Analysis failed: ' + error.message);
+            });
+        }
+
+        function pollProgress(progressId) {
+            const progressFill = document.getElementById('progress-fill');
+            const progressText = document.getElementById('progress-text');
+            
+            const poll = () => {
+                fetch(`/analysis_progress/${progressId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'complete') {
+                        progressFill.style.width = '100%';
+                        progressText.textContent = 'Analysis complete!';
+                        
+                        setTimeout(() => {
+                            displayResults(data.result);
+                        }, 500);
+                    } else if (data.status === 'error') {
+                        showError('Analysis failed: ' + data.error);
+                    } else {
+                        progressFill.style.width = data.progress + '%';
+                        progressText.textContent = data.status;
+                        setTimeout(poll, 1000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Progress polling error:', error);
+                    showError('Progress polling error: ' + error.message);
+                });
+            };
+            
+            poll();
+        }
+
+        function displayResults(result) {
+            const progressContainer = document.getElementById('analysis-progress');
+            const resultsContainer = document.getElementById('analysis-results');
+            const quotesContainer = document.getElementById('representative-quotes');
+            const codesContainer = document.getElementById('member-codes');
+            
+            progressContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            
+            // Display representative quotes
+            quotesContainer.innerHTML = '';
+            if (result.quotes && result.quotes.length > 0) {
+                result.quotes.forEach(quote => {
+                    const quoteDiv = document.createElement('div');
+                    quoteDiv.className = 'quote-item';
+                    
+                    quoteDiv.innerHTML = `
+                        <div class="quote-text">"${quote.quotation}"</div>
+                        <div class="quote-meta">
+                            <strong>Document:</strong> ${quote.document}<br>
+                            <strong>Code:</strong> ${quote.code}<br>
+                            ${quote.comment ? `<strong>Comment:</strong> ${quote.comment}` : ''}
+                        </div>
+                    `;
+                    
+                    quotesContainer.appendChild(quoteDiv);
+                });
+            } else {
+                quotesContainer.innerHTML = '<p style="color: #6c757d; font-style: italic;">No representative quotes found for this theme.</p>';
+            }
+            
+            // Display member codes
+            codesContainer.innerHTML = '';
+            if (result.codes && result.codes.length > 0) {
+                result.codes.forEach(code => {
+                    const codeSpan = document.createElement('span');
+                    codeSpan.className = 'code-tag';
+                    codeSpan.textContent = code;
+                    codesContainer.appendChild(codeSpan);
+                });
+            }
+        }
+
+        function showError(message) {
+            const progressContainer = document.getElementById('analysis-progress');
+            progressContainer.innerHTML = `<div class="error-message">${message}</div>`;
+        }
+
+        // Modal close functionality
+        document.querySelector('.close').addEventListener('click', function() {
+            document.getElementById('theme-modal').style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('theme-modal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
